@@ -1,6 +1,6 @@
-*# assignment-1*
+#PROG101 assignment-1 community health symptom reporting and referral system(CHSRS)
 
-*## PROG101 - Healthcare Legal Assignment*
+ Healthcare Logical Design 
 
 *Student: Jeneba G Bah*
 *Course: PROG101*
