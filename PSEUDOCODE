@@ -1,0 +1,105 @@
+PROGRAM CommunityHealthSymptomReferralSystem
+DECLARE choice AS INTEGER
+DECLARE cases AS LIST OF Case Record
+CONSTANT DANGER_WEIGHT = 10, MODERATE_WEIGHT = 5, MILD_WEIGHT = 1
+CONSTANT RED_SCORE = 15, YELLOW_SCORE = 5
+
+FUNCTION Main ()
+WHILE TRUE DO
+DISPLAY "===== CHSRS Main Menu ====="
+DISPLAY "1. Register New Case"
+DISPLAY "2. View Pending Referrals"
+DISPLAY "3. Update Case Status"
+DISPLAY "4. Exit"
+INPUT choice
+IF choice = 1 THEN
+CALL RegisterNewCase ()
+ELSE IF choice = 2 THEN
+CALL ViewPendingReferrals ()
+ELSE IF choice = 3 THEN
+CALL UpdateCaseStatus ()
+ELSE IF choice = 4 THEN
+DISPLAY "Thank you. System closed."
+EXIT
+ELSE
+DISPLAY "Invalid choice. Please try again."
+END IF
+END WHILE
+END FUNCTION
+
+FUNCTION RegisterNewCase()
+DECLARE name, village, chwID, sex, caseID, urgency, status AS STRING
+DECLARE age, score AS INTEGER
+DECLARE symptoms AS LIST OF STRING
+DECLARE more Symptoms AS BOOLEAN
+INPUT name, age, sex, village, chwID
+symptoms ← empty list
+more Symptoms ← TRUE
+WHILE more Symptoms DO
+INPUT symptom
+ADD symptom TO symptoms
+INPUT answer ("Add another symptom? Y/N")
+IF answer = "N" THEN more Symptoms ← FALSE
+END WHILE
+urgency, score ← Calculate Urgency(symptoms)
+caseID ← GenerateCaseID ()
+IF urgency = "Red" THEN
+status ← "Immediate Referral"
+DISPLAY "DANGER SIGNS PRESENT – Refer immediately to nearest PHU"
+DISPLAY GenerateReferralNote (name, age, symptoms, village)
+ELSE IF urgency = "Yellow" THEN
+status ← "Monitor"
+DISPLAY "Moderate concern – Advise PHU visit within 24 hours"
+ELSE
+status ← "Home Care"
+DISPLAY "Mild symptoms – Provide home-care advice"
+END IF
+STORE CaseRecord(caseID, name, age, sex, village, chwID,
+symptoms, urgency, score, status, CURRENT_TIMESTAMP)
+DISPLAY "Case registered successfully. Case ID: " + caseID
+END FUNCTION
+
+FUNCTION Calculate Urgency(symptoms)
+score ← 0
+danger Found ← FALSE
+FOR EACH s IN symptoms DO
+IF s IN DangerSigns THEN
+score ← score + DANGER_WEIGHT
+dangerFound ← TRUE
+ELSE IF s IN ModerateSigns THEN
+score ← score + MODERATE_WEIGHT
+ELSE
+score ← score + MILD_WEIGHT
+END IF
+END FOR
+IF dangerFound = TRUE OR score >= RED_SCORE THEN
+RETURN "Red", score
+ELSE IF score >= YELLOW_SCORE THEN
+RETURN "Yellow", score
+ELSE
+RETURN "Green", score
+END IF
+END FUNCTION
+
+FUNCTION ViewPendingReferrals()
+FOR EACH c IN cases WHERE c.status = "Immediate Referral"
+OR c.status = "Monitor" DO
+DISPLAY c.caseID, c.name, c.village, c.urgency, c.timestamp
+END FOR
+END FUNCTION
+
+FUNCTION UpdateCaseStatus()
+INPUT caseID, newStatus
+FIND case WHERE caseID matches
+IF found THEN
+UPDATE status ← newStatus
+DISPLAY "Status updated."
+ELSE
+DISPLAY "Case not found."
+END IF
+END FUNCTION
+
+FUNCTION GenerateCaseID()
+RETURN "CH-" + CURRENT_DATE + "-" + sequentialNumber
+END FUNCTION
+END PROGRAM
