@@ -1,0 +1,35 @@
+STEP-BY-STEP ALGORITHM
+Main Algorithm – Community Health Symptom Reporting and Referral System
+1. Start
+2. Display welcome message and main menu: 1 = Register New Case, 2 = View Pending Referrals, 3 = Update Case Status, 4 = Exit
+3. Accept user choice
+4. IF choice = 1 THEN call module RegisterNewCase()
+5. ELSE IF choice = 2 THEN call module ViewPendingReferrals()
+6. ELSE IF choice = 3 THEN call module UpdateCaseStatus ()
+7. ELSE IF choice = 4 THEN display “System closed. Thank you.” and Stop
+8. ELSE display “Invalid choice” and return to menu
+9. Repeat steps 2–8 until the user chooses Exit
+10. Stop
+Module: RegisterNewCase ()
+1. Accept PatientName, Age, Sex, Village, CHW_ID
+2. Accept list of symptoms (loop until the user indicates no more symptoms)
+3. For each symptom, accept severity indicator if required
+4. Call CalculateUrgency(symptoms) → returns urgencyLevel (Green/Yellow/Red) and score
+5. IF urgencyLevel = “Red” THEN generate referral note, set status = “Immediate Referral”, display nearest PHU advice
+6. ELSE IF urgencyLevel = “Yellow” THEN advise close monitoring / visit PHU within 24 h, set status = “Monitor”
+7. ELSE provide home-care advice, set status = “Home Care”
+8. Store case record (CaseID, demographics, symptoms, urgency, status, timestamp)
+9. Display confirmation and CaseID
+10. Return to main menu
+Module: CalculateUrgency(symptoms)
+1. Initialise score = 0 and dangerFound = FALSE
+2. FOR EACH symptom in the list:
+     IF symptom is a danger sign (convulsions, inability to drink/breastfeed, severe bleeding, unconsciousness, difficulty breathing) THEN score = score + 10 and dangerFound = TRUE
+     ELSE IF symptom is moderate (high fever, persistent vomiting, diarrhoea > 3 days, chest indrawing) THEN score = score + 5
+     ELSE score = score + 1 (mild symptom)
+3. IF dangerFound = TRUE OR score ≥ 15 THEN urgency = “Red”
+4. ELSE IF score ≥ 5 THEN urgency = “Yellow”
+5. ELSE urgency = “Green”
+6. RETURN urgency, score
+ 
+
